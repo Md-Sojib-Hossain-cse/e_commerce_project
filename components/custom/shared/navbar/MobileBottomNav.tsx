@@ -223,7 +223,7 @@ export default function MobileBottomNav() {
                     Discounts
                   </Link>
                   <Link
-                    href="/shop"
+                    href="/more"
                     className="hover:bg-neutral block rounded p-3"
                     onClick={closeDrawer}
                   >
