@@ -18,7 +18,7 @@ import { useMemo } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import type { IProduct, RemoteCategory } from "@/types/product"
 import { Button } from "@/components/ui/button"
-import { useAppDispatch } from "@/redux/hook"
+import { useAppDispatch } from "@/redux/hooks"
 import { addToCart } from "@/redux/features/cart/cartSlice"
 import { toast } from "sonner"
 
@@ -489,7 +489,7 @@ export default function CategoryProductCards() {
 
   const dispatch = useAppDispatch()
 
-  const handleAddToCart = (
+  const handleAddToCart = async (
     e: React.MouseEvent<HTMLButtonElement>,
     it: {
       id: string
@@ -500,7 +500,7 @@ export default function CategoryProductCards() {
   ) => {
     e.stopPropagation()
     e.preventDefault()
-    dispatch(
+    const result = await dispatch(
       addToCart({
         productId: it.id,
         name: "Unnamed Product",
@@ -509,7 +509,11 @@ export default function CategoryProductCards() {
         unitPrice: 80,
       })
     )
-    toast.success("Product Successfully Added to Cart")
+    if (addToCart.fulfilled.match(result)) {
+      toast.success("Product successfully added to cart.")
+    } else {
+      toast.error(result.payload ?? "Unable to add this product to your cart.")
+    }
   }
 
   const router = useRouter()

@@ -2,7 +2,7 @@
 
 import { CreditCard, ListChecks, SquareText, Truck } from "lucide-react"
 import { Dispatch, SetStateAction } from "react"
-import { useAppSelector } from "@/redux/hook"
+import { useAppSelector } from "@/redux/hooks"
 import {
   selectCartItems,
   selectCartTotalItems,

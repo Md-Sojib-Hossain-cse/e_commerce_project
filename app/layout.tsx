@@ -4,7 +4,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 import { Toaster } from "sonner"
-import ReduxProvider from "@/redux/Provider"
+import ReduxProvider from "@/redux/provider"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 

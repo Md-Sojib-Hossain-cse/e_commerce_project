@@ -4,19 +4,25 @@ import Link from "next/link"
 import Image from "next/image"
 
 import { ShoppingCart, LogOut } from "lucide-react"
-import { usePathname } from "next/navigation"
-import { useAppDispatch, useAppSelector } from "@/redux/hook"
-import { logoutUser, selectCurrentUser } from "@/redux/features/auth/authSlice"
+import { usePathname, useRouter } from "next/navigation"
+import { useAppDispatch, useAppSelector } from "@/redux/hooks"
+import { logoutCustomer } from "@/redux/features/auth/authSlice"
+import { clearUser, selectCurrentUser } from "@/redux/features/user/userSlice"
 import { toast } from "sonner"
-import { selectCartTotalItems } from "@/redux/features/cart/cartSlice"
+import {
+  clearCustomerCartState,
+  clearGuestCart,
+  selectCartTotalItems,
+} from "@/redux/features/cart/cartSlice"
 
 export default function MainMenu() {
   const pathname = usePathname()
+  const router = useRouter()
   const currentUser = useAppSelector(selectCurrentUser)
   const dispatch = useAppDispatch()
   const cartItemCount = useAppSelector(selectCartTotalItems)
 
-  const isLoggedIn = Boolean(currentUser?.id)
+  const isLoggedIn = currentUser?.role === "CUSTOMER"
   const displayName =
     currentUser?.name ??
     (currentUser?.email ? currentUser.email.split("@")[0] : undefined)
@@ -28,10 +34,18 @@ export default function MainMenu() {
 
   // User image debugging removed
 
-  // 🚪 লগআউট হ্যান্ডলার: NextAuth + Redux + ব্যাকএন্ড ক্লিন
   const handleLogout = async () => {
-    dispatch(logoutUser())
-    toast("User logged out successfully!")
+    const result = await dispatch(logoutCustomer())
+    if (logoutCustomer.fulfilled.match(result)) {
+      dispatch(clearUser())
+      dispatch(clearCustomerCartState())
+      dispatch(clearGuestCart())
+      toast("User logged out successfully!")
+      router.replace("/")
+      router.refresh()
+    } else {
+      toast.error("Logout failed. Please try again.")
+    }
   }
 
   return (

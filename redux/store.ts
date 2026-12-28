@@ -3,31 +3,30 @@ import { persistReducer, persistStore } from "redux-persist"
 import storage from "redux-persist/lib/storage"
 
 import authReducer from "./features/auth/authSlice"
+import userReducer from "./features/user/userSlice"
 import cartReducer from "./features/cart/cartSlice"
-// import wishlistReducer from "./features/wishlist/wishlistSlice"
-
+import categoryReducer from "./features/category/categorySlice"
 import { baseApi } from "./api/baseApi"
+
+const persistedCartReducer = persistReducer(
+  {
+    key: "guest-cart",
+    storage,
+    whitelist: ["guestItems"],
+  },
+  cartReducer
+)
 
 const rootReducer = combineReducers({
   auth: authReducer,
-  cart: cartReducer,
-  // wishlist: wishlistReducer,
-
-  // RTK Query
+  user: userReducer,
+  cart: persistedCartReducer,
+  category: categoryReducer,
   [baseApi.reducerPath]: baseApi.reducer,
 })
 
-const persistConfig = {
-  key: "root",
-  storage,
-  whitelist: ["auth", "cart", "wishlist"],
-}
-
-const persistedReducer = persistReducer(persistConfig, rootReducer)
-
 export const store = configureStore({
-  reducer: persistedReducer,
-
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {

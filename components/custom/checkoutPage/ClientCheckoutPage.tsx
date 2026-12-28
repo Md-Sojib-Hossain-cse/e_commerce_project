@@ -12,7 +12,7 @@ import {
   StepperTrigger,
 } from "@/components/reui/stepper"
 import { selectCartItems } from "@/redux/features/cart/cartSlice"
-import { useAppSelector } from "@/redux/hook"
+import { useAppSelector } from "@/redux/hooks"
 import {
   CheckIcon,
   LoaderCircleIcon,

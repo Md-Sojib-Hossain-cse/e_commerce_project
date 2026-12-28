@@ -2,14 +2,19 @@
 
 import { Button } from "@/components/ui/button"
 import { updateCartItemQuantity } from "@/redux/features/cart/cartSlice"
-import { useAppDispatch } from "@/redux/hook"
+import { updateCustomerCartItem } from "@/redux/features/cart/cartSlice"
+import { useAppDispatch } from "@/redux/hooks"
+import { selectCurrentUser } from "@/redux/features/user/userSlice"
+import { useAppSelector } from "@/redux/hooks"
 import { useState } from "react"
+import { toast } from "sonner"
 
 interface QuantityCounterProps {
   quantity: number
   limit: number
   type?: string
   productId?: string
+  cartItemId?: string
 }
 
 const QuantityCounter = ({
@@ -17,23 +22,34 @@ const QuantityCounter = ({
   limit,
   type,
   productId,
+  cartItemId,
 }: QuantityCounterProps) => {
   const dispatch = useAppDispatch()
+  const currentUser = useAppSelector(selectCurrentUser)
 
-  const [counterQuantity, setCounterQuantity] = useState(quantity || 1)
+  const [pendingQuantity, setPendingQuantity] = useState<number | null>(null)
+  const counterQuantity = pendingQuantity ?? quantity ?? 1
 
-  const handleQuantityChange = (newQuantity: number) => {
+  const handleQuantityChange = async (newQuantity: number) => {
     if (newQuantity < 1 || newQuantity > limit) return
 
-    setCounterQuantity(newQuantity)
+    if (type === "cartItem" && currentUser?.role === "CUSTOMER") {
+      if (!cartItemId) return
+      setPendingQuantity(newQuantity)
+      const result = await dispatch(
+        updateCustomerCartItem({ itemId: cartItemId, quantity: newQuantity })
+      )
+      if (updateCustomerCartItem.rejected.match(result)) {
+        setPendingQuantity(null)
+        toast.error(result.payload ?? "Unable to update this item.")
+      } else {
+        setPendingQuantity(null)
+      }
+      return
+    }
 
     if (type === "cartItem" && productId) {
-      dispatch(
-        updateCartItemQuantity({
-          productId,
-          quantity: newQuantity,
-        })
-      )
+      dispatch(updateCartItemQuantity({ productId, quantity: newQuantity }))
     }
   }
 

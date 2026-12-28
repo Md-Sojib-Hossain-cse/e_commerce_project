@@ -1,5 +1,5 @@
 import { selectCartTotalAmount } from "@/redux/features/cart/cartSlice"
-import { useAppSelector } from "@/redux/hook"
+import { useAppSelector } from "@/redux/hooks"
 import { Shield } from "lucide-react"
 
 export default function CheckoutOrderSummary() {

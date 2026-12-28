@@ -2,7 +2,7 @@
 import { Rating } from "@/components/reui/rating"
 import { Button } from "@/components/ui/button"
 import { addToCart } from "@/redux/features/cart/cartSlice"
-import { useAppDispatch } from "@/redux/hook"
+import { useAppDispatch } from "@/redux/hooks"
 import { IProduct } from "@/types/product"
 import { Copy, Heart, Shield, Truck, Undo2 } from "lucide-react"
 import Image from "next/image"
@@ -17,10 +17,10 @@ const ProductPrimaryInfo = (props: { productInfo: IProduct }) => {
   const [quantity, setQuantity] = useState(0)
   const availableSizes = ["M", "L", "XL"]
 
-  const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation()
     e.preventDefault()
-    dispatch(
+    const result = await dispatch(
       addToCart({
         productId: "prod-1",
         name: "Unnamed Product",
@@ -29,7 +29,11 @@ const ProductPrimaryInfo = (props: { productInfo: IProduct }) => {
         unitPrice: 80,
       })
     )
-    toast.success("Product Successfully Added to Cart")
+    if (addToCart.fulfilled.match(result)) {
+      toast.success("Product successfully added to cart.")
+    } else {
+      toast.error(result.payload ?? "Unable to add this product to your cart.")
+    }
   }
 
   const handleBuyNow = (e: React.MouseEvent<HTMLButtonElement>) => {

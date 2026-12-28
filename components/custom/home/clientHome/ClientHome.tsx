@@ -519,7 +519,7 @@ export default function ClientHome() {
         />
         <div className="mt-3">
           <Discount
-            // data={discounted}
+            data={discounted}
             loading={discountLoading}
             error={discountError}
             title="Discounted Products"

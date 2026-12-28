@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { ShoppingCart } from "lucide-react"
 import { useState } from "react"
-import { useAppSelector } from "@/redux/hook"
+import { useAppSelector } from "@/redux/hooks"
 import { selectCartTotalItems } from "@/redux/features/cart/cartSlice"
 
 export default function FloatingEdgeBar() {

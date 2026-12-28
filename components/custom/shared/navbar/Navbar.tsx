@@ -21,6 +21,9 @@ import {
 import Image from "next/image"
 import SmartSearch from "@/components/custom/search/SmartSearch"
 import { useRouter } from "next/navigation"
+import { useAppSelector } from "@/redux/hooks"
+import { selectCartTotalItems } from "@/redux/features/cart/cartSlice"
+import { selectCurrentUser } from "@/redux/features/user/userSlice"
 
 // ----- safe helpers -----
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -38,17 +41,16 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSearchActive, setIsSearchActive] = useState(false)
 
-  const [isClient, setIsClient] = useState(false)
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set()
   )
   const router = useRouter()
+  const cartCount = useAppSelector(selectCartTotalItems)
+  const currentUser = useAppSelector(selectCurrentUser)
 
   const settings = {
     logo: "https://res.cloudinary.com/dsxmcn2mq/image/upload/v1793880138/logo1_pste1f.jpg",
   }
-
-  const cartItems = [{}, {}] // Replace with actual cart items from your state or context
 
   // Transform categories for UI
   const categories = useMemo(() => {
@@ -268,6 +270,13 @@ export default function Navbar() {
             {/* Right Actions */}
             <div className="flex shrink-0 items-center gap-3">
               <Link
+                href={currentUser?.role === "CUSTOMER" ? "/dashboard" : "/auth/login"}
+                className="border-neutral inline-flex h-10 w-10 items-center justify-center rounded-md border hover:bg-primary hover:text-secondary"
+                aria-label={currentUser?.role === "CUSTOMER" ? "My account" : "Login"}
+              >
+                <UserIcon size={18} />
+              </Link>
+              <Link
                 href="/contact-us"
                 className="border-neutral inline-flex items-center gap-2 rounded-md border bg-primary px-3 py-2 text-accent hover:bg-primary-background hover:text-primary-foreground"
                 aria-label="contact"
@@ -281,11 +290,6 @@ export default function Navbar() {
                 aria-label="cart"
               >
                 <Heart size={18} />
-                {isClient && cartItems.length > 0 && (
-                  <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-secondary px-1 text-xs text-accent">
-                    {cartItems.length}
-                  </span>
-                )}
               </Link>
               <Link
                 href="/checkout"
@@ -293,9 +297,9 @@ export default function Navbar() {
                 aria-label="cart"
               >
                 <ShoppingCart size={18} />
-                {isClient && cartItems.length > 0 && (
+                {cartCount > 0 && (
                   <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-foreground px-1 text-xs text-primary-background">
-                    {cartItems.length}
+                    {cartCount > 99 ? "99+" : cartCount}
                   </span>
                 )}
               </Link>
@@ -351,6 +355,13 @@ export default function Navbar() {
                 >
                   <Phone size={18} />
                 </Link>
+                <Link
+                  href={currentUser?.role === "CUSTOMER" ? "/dashboard" : "/auth/login"}
+                  className="rounded-lg bg-primary-foreground p-2 text-primary-background transition-colors hover:bg-accent/90"
+                  aria-label={currentUser?.role === "CUSTOMER" ? "My account" : "Login"}
+                >
+                  <UserIcon size={18} />
+                </Link>
 
                 <Link
                   href="/checkout"
@@ -358,9 +369,9 @@ export default function Navbar() {
                   aria-label="Cart"
                 >
                   <ShoppingCart size={18} />
-                  {isClient && cartItems.length > 0 && (
+                  {cartCount > 0 && (
                     <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-foreground px-1 text-xs text-primary-background">
-                      {cartItems.length}
+                      {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}
                 </Link>
@@ -532,6 +543,15 @@ export default function Navbar() {
                     >
                       <Package size={20} className="shrink-0" />
                       <span>Track Order</span>
+                    </Link>
+
+                    <Link
+                      href={currentUser?.role === "CUSTOMER" ? "/dashboard" : "/auth/login"}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="text-md flex items-center gap-5 hover:text-black"
+                    >
+                      <UserIcon size={20} className="shrink-0" />
+                      <span>{currentUser?.role === "CUSTOMER" ? "My Account" : "Login / Register"}</span>
                     </Link>
 
                     <Link

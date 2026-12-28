@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { useAppDispatch } from "@/redux/hook"
+import { useAppDispatch } from "@/redux/hooks"
 import { addToCart } from "@/redux/features/cart/cartSlice"
 import { toast } from "sonner"
 
@@ -37,13 +37,13 @@ const fallbackProducts: FallbackProduct[] = [
 export default function CategoryProductCardsFallback() {
   const dispatch = useAppDispatch()
 
-  const handleAddToCart = (
+  const handleAddToCart = async (
     e: React.MouseEvent<HTMLButtonElement>,
     it: FallbackProduct
   ) => {
     e.stopPropagation()
     e.preventDefault()
-    dispatch(
+    const result = await dispatch(
       addToCart({
         productId: it.id,
         name: it.title || "Unnamed Product",
@@ -52,7 +52,11 @@ export default function CategoryProductCardsFallback() {
         unitPrice: it.price || 80,
       })
     )
-    toast.success("Product Successfully Added to Cart")
+    if (addToCart.fulfilled.match(result)) {
+      toast.success("Product successfully added to cart.")
+    } else {
+      toast.error(result.payload ?? "Unable to add this product to your cart.")
+    }
   }
   return (
     <section id="category-product-cards-fallback" className="w-full bg-white">

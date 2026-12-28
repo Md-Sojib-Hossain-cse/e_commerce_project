@@ -40,6 +40,13 @@ export interface IProduct {
   name?: string
   image?: string
   price?: number
+  averageRating?: number | null
+  reviewCount?: number | null
+  totalReviews?: number | null
+  isFeatured?: boolean
+  isNewArrival?: boolean
+  isBestSeller?: boolean
+  publishedAt?: string | Date
 
   shopId: string
   featuredImg: string
@@ -154,18 +161,27 @@ export interface RemoteProduct {
 }
 
 export interface ProductData {
-  _id: string
-  id?: number
+  _id?: string
+  id?: string | number
   name: string
   price: number
+  salePrice?: number | null
   subtitle?: string
-  image: string
+  image?: string | null
   slug?: string
   description?: string
   category?: string
   inStock?: boolean
+  stock?: number | null
   rating?: number
+  averageRating?: number | null
+  reviewCount?: number | null
+  totalReviews?: number | null
   discount?: number
+  isFeatured?: boolean
+  isNewArrival?: boolean
+  isBestSeller?: boolean
+  publishedAt?: string | Date
 }
 
 export interface ProductsResponse {
@@ -253,11 +269,11 @@ export function toUIProduct(src: IProduct | ProductData): UIProduct {
 
   // ProductData -> UIProduct
   return {
-    id: String(src.id),
+    id: String(src.id ?? src._id ?? ""),
     title: asString(src.name, "Product"),
     image: src.image ?? "/placeholder-product.jpg",
     price: asNumber(src.price, 0),
-    salePrice: undefined,
+    salePrice: src.salePrice ?? undefined,
     status: undefined,
     tags: [],
     categories: [],

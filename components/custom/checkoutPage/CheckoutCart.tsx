@@ -1,26 +1,38 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
 import { Button } from "@/components/ui/button"
 import QuantityCounter from "../shared/components/QuantityCounter"
 import { ListChecks } from "lucide-react"
 import Image from "next/image"
-import { useAppDispatch, useAppSelector } from "@/redux/hook"
+import { useAppDispatch, useAppSelector } from "@/redux/hooks"
 import {
+  removeCustomerCartItem,
   removeFromCart,
   selectCartTotalItems,
 } from "@/redux/features/cart/cartSlice"
+import { selectCurrentUser } from "@/redux/features/user/userSlice"
+import type { TCartItem } from "@/redux/features/cart/cartSlice"
+import { toast } from "sonner"
 
 interface CheckoutCartProps {
-  cartItems: any[]
+  cartItems: TCartItem[]
 }
 
 export default function CheckoutCart({ cartItems }: CheckoutCartProps) {
   const cartItemCount = useAppSelector(selectCartTotalItems)
+  const currentUser = useAppSelector(selectCurrentUser)
   const dispatch = useAppDispatch()
 
-  const handleRemoveItem = (productId: string) => {
-    dispatch(removeFromCart(productId))
+  const handleRemoveItem = async (item: TCartItem) => {
+    if (currentUser?.role === "CUSTOMER") {
+      if (!item.cartItemId) return
+      const result = await dispatch(removeCustomerCartItem(item.cartItemId))
+      if (removeCustomerCartItem.rejected.match(result)) {
+        toast.error(result.payload ?? "Unable to remove this item.")
+      }
+      return
+    }
+    dispatch(removeFromCart(item.productId))
   }
 
   return (
@@ -67,6 +79,7 @@ export default function CheckoutCart({ cartItems }: CheckoutCartProps) {
                 limit={20}
                 type="cartItem"
                 productId={item.productId}
+                cartItemId={item.cartItemId}
               />
 
               <span className="w-16 text-center text-sm">
@@ -74,7 +87,7 @@ export default function CheckoutCart({ cartItems }: CheckoutCartProps) {
               </span>
 
               <Button
-                onClick={() => handleRemoveItem(item.productId)}
+                onClick={() => void handleRemoveItem(item)}
                 className="bg-transparent text-lg text-destructive-background hover:bg-destructive-background/5"
               >
                 x

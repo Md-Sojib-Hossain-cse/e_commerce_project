@@ -25,22 +25,46 @@ import { Input } from "@/components/ui/input"
 import { CircleCheckBig, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
 import { Checkbox } from "@/components/ui/checkbox"
-import { useAppDispatch } from "@/redux/hook"
-import { setUser } from "@/redux/features/auth/authSlice"
-import { useRouter } from "next/navigation"
+import { useAppDispatch, useAppSelector } from "@/redux/hooks"
+import {
+  loginCustomer,
+  logoutCustomer,
+  registerCustomer,
+  selectAuthLoading,
+} from "@/redux/features/auth/authSlice"
+import {
+  clearUser,
+  initializeCurrentUser,
+} from "@/redux/features/user/userSlice"
+import { clearGuestCart, loadCustomerCart } from "@/redux/features/cart/cartSlice"
+import { useRouter, useSearchParams } from "next/navigation"
 
 type TType = "login" | "register"
 
 const registerFormSchema = z.object({
   name: z
     .string()
-    .min(3, "Name must be at least 3 characters.")
-    .max(32, "Name must be at most 32 characters."),
+    .min(2, "Name must be at least 2 characters.")
+    .max(50, "Name must be at most 50 characters."),
   email: z.string().email("Invalid email format"),
   password: z
     .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(16, "Password must be at most 16 characters"),
+    .min(6, "Password must be at least 6 characters")
+    .max(50, "Password must be at most 50 characters")
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
+      "Password must contain uppercase, lowercase, number, and special character"
+    ),
+})
+
+const loginFormSchema = z.object({
+  name: z.string().optional(),
+  email: z.string().email("Invalid email format"),
+  password: z
+    .string()
+    .min(1, "Password is required")
+    .max(72, "Invalid credentials"),
+  isRemember: z.boolean().optional(),
 })
 
 export function AuthForm(props: { type: TType }) {
@@ -49,50 +73,98 @@ export function AuthForm(props: { type: TType }) {
   const [rememberMe, setRememberMe] = React.useState(false)
   const dispatch = useAppDispatch()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const isLoading = useAppSelector(selectAuthLoading)
 
-  const form = useForm<z.infer<typeof registerFormSchema>>({
-    resolver: zodResolver(registerFormSchema),
+  type AuthFormValues = {
+    name?: string
+    email: string
+    password: string
+    isRemember?: boolean
+  }
+
+  const form = useForm<AuthFormValues>({
+    resolver: zodResolver(
+      type === "login"
+        ? loginFormSchema
+        : registerFormSchema.extend({ isRemember: z.boolean().optional() })
+    ),
     defaultValues: {
       name: "",
       email: "",
       password: "",
+      isRemember: false,
     },
   })
 
-  const loginSubmit = (data: z.infer<typeof registerFormSchema>) => {
-    const authInfo = {
-      user: {
-        id: 1,
-        name: data.name,
+  const loginSubmit = async (data: AuthFormValues) => {
+    const result = await dispatch(
+      loginCustomer({
         email: data.email,
         password: data.password,
-      },
-      token: "demo-access-token",
-    }
-    dispatch(setUser(authInfo))
+        isRemember: rememberMe ? "true" : "false",
+      })
+    )
 
-    toast(`${data.name || "User"} Login information submitted successfully`, {
-      className: "my-classname",
-      duration: 5000,
-      icon: <CircleCheckBig />,
-      position: "top-right",
-    })
-
-    router.push("/")
-  }
-
-  const registrationSubmit = (data: z.infer<typeof registerFormSchema>) => {
-    toast(
-      `${data.name || "User"} Registration information submitted successfully`,
-      {
-        className: "my-classname",
+    if (loginCustomer.fulfilled.match(result)) {
+      const session = await dispatch(initializeCurrentUser({ force: true }))
+      if (
+        !initializeCurrentUser.fulfilled.match(session) ||
+        session.payload?.role !== "CUSTOMER"
+      ) {
+        await dispatch(logoutCustomer())
+        dispatch(clearUser())
+        toast.error("This account cannot access the customer storefront.")
+        return
+      }
+      dispatch(clearGuestCart())
+      void dispatch(loadCustomerCart())
+      toast("Logged in successfully", {
         duration: 5000,
         icon: <CircleCheckBig />,
         position: "top-right",
-      }
+      })
+      const returnUrl = searchParams.get("returnUrl")
+      router.replace(
+        returnUrl?.startsWith("/") && !returnUrl.startsWith("//")
+          ? returnUrl
+          : "/dashboard"
+      )
+      router.refresh()
+    } else {
+      toast.error(
+        typeof result.payload === "string"
+          ? result.payload
+          : "Login failed. Please try again."
+      )
+    }
+
+  }
+
+  const registrationSubmit = async (data: AuthFormValues) => {
+    if (!data.name) return
+    const result = await dispatch(
+      registerCustomer({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      })
     )
 
-    router.push("/auth/login")
+    if (registerCustomer.fulfilled.match(result)) {
+      toast("Registration successful. Please log in.", {
+        duration: 5000,
+        icon: <CircleCheckBig />,
+        position: "top-right",
+      })
+      router.push("/auth/login")
+    } else {
+      toast.error(
+        typeof result.payload === "string"
+          ? result.payload
+          : "Registration failed. Please try again."
+      )
+    }
   }
 
   return (
@@ -115,26 +187,28 @@ export function AuthForm(props: { type: TType }) {
           )}
         >
           <FieldGroup>
-            <Controller
-              name="name"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="gap-1">
-                  <FieldLabel htmlFor="form-name">Name</FieldLabel>
-                  <Input
-                    {...field}
-                    id="form-name"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="Enter your name"
-                    autoComplete="off"
-                    className="rounded-sm py-2 md:py-3 lg:py-4"
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
+            {type === "register" && (
+              <Controller
+                name="name"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid} className="gap-1">
+                    <FieldLabel htmlFor="form-name">Name</FieldLabel>
+                    <Input
+                      {...field}
+                      id="form-name"
+                      aria-invalid={fieldState.invalid}
+                      placeholder="Enter your name"
+                      autoComplete="off"
+                      className="rounded-sm py-2 md:py-3 lg:py-4"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            )}
             <Controller
               name="email"
               control={form.control}
@@ -226,9 +300,14 @@ export function AuthForm(props: { type: TType }) {
           <Button
             type="submit"
             form="form-rhf-demo"
+            disabled={isLoading}
             className="w-full rounded-md py-2 md:py-4 lg:py-5"
           >
-            {type === "login" ? "Login" : "Register"}
+            {isLoading
+              ? "Please wait..."
+              : type === "login"
+                ? "Login"
+                : "Register"}
           </Button>
         </Field>
         <p className="space-x-2">

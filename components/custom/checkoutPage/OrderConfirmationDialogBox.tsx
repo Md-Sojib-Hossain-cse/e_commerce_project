@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { useAppDispatch } from "@/redux/hook"
+import { useAppDispatch } from "@/redux/hooks"
 import { clearCart } from "@/redux/features/cart/cartSlice"
 
 export function OrderConfirmationDialogBox(props: { step: number }) {

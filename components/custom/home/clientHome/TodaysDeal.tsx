@@ -1,12 +1,9 @@
 "use client"
 
-import Image from "next/image"
-import Link from "next/link"
-import { useMemo } from "react"
 import { IProduct } from "@/types/product"
-import { useAppDispatch } from "@/redux/hook"
-import { addToCart } from "@/redux/features/cart/cartSlice"
-import { toast } from "sonner"
+import ProductCard, {
+  ProductCardSkeleton,
+} from "@/components/shared/product-card/ProductCard"
 
 type RemoteImage = string | { url?: string } | null | undefined
 
@@ -249,16 +246,6 @@ const normalizeProduct = (p: RemoteProduct | IProduct, i: number): UProduct => {
   return { id: String(id), title, image, mrp, sale }
 }
 
-// Formats number to BDT currency
-const formatBDT = (n: number): string => `৳${Math.round(n)}`
-
-// Calculates discount percentage
-const discountPct = (mrp?: number | null, sale?: number | null): number => {
-  if (!mrp || !sale || mrp <= sale) return 30
-  const pct = Math.round(((mrp - sale) / mrp) * 100)
-  return Math.max(1, Math.min(90, pct))
-}
-
 export default function TodaysDeal({
   title = "Featured Deals",
   fallback = FALLBACK,
@@ -381,42 +368,14 @@ export default function TodaysDeal({
   ]
   const isLoading = false
   const error = null
-  const dispatch = useAppDispatch()
 
   // Select data source: fetched data or fallback
-  const source: (RemoteProduct | IProduct)[] = useMemo(() => {
-    const data =
-      Array.isArray(fetched) && fetched.length > 0 ? fetched : fallback
-    return data
-  }, [fetched, fallback])
-
-  // Normalize products to UProduct format, limit to 6
-  const items: UProduct[] = useMemo(
-    () => source.slice(0, 6).map(normalizeProduct),
-    [source]
-  )
-
-  const handleAddToCart = (
-    e: React.MouseEvent<HTMLButtonElement>,
-    it: UProduct
-  ) => {
-    e.stopPropagation()
-    e.preventDefault()
-    console.log(it)
-    dispatch(
-      addToCart({
-        productId: it.id,
-        name: it.title || "Unnamed Product",
-        image: it?.image || "image.jpg",
-        quantity: 1,
-        unitPrice: it.sale || 80,
-      })
-    )
-    toast.success("Product Successfully Added to Cart")
-  }
+  const source: (RemoteProduct | IProduct)[] =
+    Array.isArray(fetched) && fetched.length > 0 ? fetched : fallback
+  const items: UProduct[] = source.slice(0, 6).map(normalizeProduct)
 
   return (
-    <section className="w-full bg-white">
+    <section aria-label={title} className="w-full bg-white">
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6">
         {/* <h2 className="text-lg sm:text-xl font-semibold text-primary-background mb-3">
           {title}
@@ -425,10 +384,7 @@ export default function TodaysDeal({
         {isLoading ? (
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-6">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-[320px] animate-pulse rounded-lg border bg-white p-3"
-              />
+              <ProductCardSkeleton key={i} variant="todays-deal" />
             ))}
           </div>
         ) : error ? (
@@ -437,58 +393,19 @@ export default function TodaysDeal({
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-6">
-            {items.map((p) => {
-              const sale = p.sale ?? (p.mrp ? Math.round(p.mrp * 0.7) : 0)
-              const mrp = p.mrp ?? undefined
-              const pct = discountPct(mrp, sale)
-
-              return (
-                <Link
-                  key={p.id}
-                  href={`/product-details?id=${encodeURIComponent(p.id)}`}
-                  className="group relative flex flex-col overflow-hidden rounded-lg border bg-white p-3 transition-all duration-500 ease-in-out hover:-translate-y-2 hover:shadow-md"
-                  aria-label={`View details for ${p.title}`}
-                >
-                  <span className="absolute top-6 right-2 z-10 rounded-md bg-red-500 px-2 py-0.5 text-[11px] font-semibold text-white">
-                    {pct}%
-                  </span>
-
-                  <div className="relative mx-auto grid h-28 w-full max-w-[180px] place-items-center overflow-hidden sm:h-32 md:h-36">
-                    <Image
-                      src={p.image || "/mens.png"}
-                      alt={p.title}
-                      fill
-                      className="object-contain transition-transform duration-300 group-hover:scale-110"
-                      unoptimized={p.image.startsWith("http")}
-                    />
-                  </div>
-
-                  <div className="mt-2 min-h-6 text-[13px] text-primary-background sm:text-sm">
-                    {p.title}
-                  </div>
-
-                  <div className="mt-2 flex items-center gap-2">
-                    {typeof mrp === "number" ? (
-                      <span className="text-xs text-primary-background/40 line-through decoration-red-500 sm:text-sm">
-                        {formatBDT(mrp)}
-                      </span>
-                    ) : null}
-                    <span className="text-sm font-semibold text-primary-background sm:text-base">
-                      {formatBDT(sale || mrp || 0)}
-                    </span>
-                  </div>
-
-                  <div className="mt-3">
-                    <button
-                      onClick={(e) => handleAddToCart(e, p)}
-                      className="trainsition-colors inline-flex h-9 w-full items-center justify-center rounded-md bg-primary-background text-sm font-bold text-primary-foreground transition-colors duration-300 hover:bg-primary-foreground hover:text-primary-background focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                    >
-                      Add to Cart
-                    </button>
-                  </div>
-                </Link>
-              )
-            })}
+            {items.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={{
+                  id: product.id,
+                  title: product.title,
+                  image: product.image,
+                  price: product.mrp ?? product.sale ?? 0,
+                  salePrice: product.sale,
+                }}
+                variant="todays-deal"
+              />
+            ))}
           </div>
         )}
       </div>

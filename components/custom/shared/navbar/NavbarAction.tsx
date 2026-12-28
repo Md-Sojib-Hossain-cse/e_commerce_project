@@ -1,7 +1,7 @@
 "use client"
 
 import { selectCartTotalItems } from "@/redux/features/cart/cartSlice"
-import { useAppSelector } from "@/redux/hook"
+import { useAppSelector } from "@/redux/hooks"
 import { ShoppingCart, Search, Heart } from "lucide-react"
 import { useState } from "react"
 
