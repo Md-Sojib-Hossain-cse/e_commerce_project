@@ -52,6 +52,12 @@ export default function ClientCheckoutPage() {
   const [step, setStep] = useState(1)
   const cartItems = useAppSelector(selectCartItems)
 
+  const [coupon, setCoupon] = useState<{
+    code: string
+    discountAmount: number
+    discountedTotal: number
+  } | null>(null)
+
   const handleNext = () => {
     setStep((prev) => Math.min(prev + 1, steps.length))
   }
@@ -106,14 +112,28 @@ export default function ClientCheckoutPage() {
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
                   {/* Main Step Content */}
                   <div className="order-2 min-w-0 space-y-6 rounded-md border bg-white p-4 shadow-sm lg:order-1 lg:col-span-2 lg:p-6">
-                    {index === 0 && <CheckoutCart cartItems={cartItems} />}
+                    {index === 0 && (
+                      <CheckoutCart
+                        cartItems={cartItems}
+                        onCouponApplied={(code, discountAmount, discountedTotal) => {
+                          setCoupon({
+                            code,
+                            discountAmount,
+                            discountedTotal,
+                          })
+                        }}
+                        onCouponRemoved={() => {
+                          setCoupon(null)
+                        }}
+                      />
+                    )}
 
                     {index === 1 && <CustomerInformation />}
 
                     {index === 2 && <PaymentInformation />}
 
                     {index === 3 && (
-                      <ReviewCheckoutInformation setStep={setStep} />
+                      <ReviewCheckoutInformation setStep={setStep} coupon={coupon} />
                     )}
 
                     {/* Navigation Buttons */}
@@ -144,7 +164,7 @@ export default function ClientCheckoutPage() {
 
                   {/* Order Summary */}
                   <div className="order-1 lg:order-2">
-                    <CheckoutOrderSummary />
+                    <CheckoutOrderSummary coupon={coupon} />
                   </div>
                 </div>
               </StepperContent>

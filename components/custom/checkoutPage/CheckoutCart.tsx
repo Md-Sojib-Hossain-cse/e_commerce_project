@@ -14,11 +14,19 @@ import { selectCurrentUser } from "@/redux/features/user/userSlice"
 import type { TCartItem } from "@/redux/features/cart/cartSlice"
 import { toast } from "sonner"
 
+import CouponCodeInput from "@/components/custom/cart/CouponCodeInput"
+
 interface CheckoutCartProps {
   cartItems: TCartItem[]
+  onCouponApplied?: (couponCode: string, discountAmount: number, discountedTotal: number) => void
+  onCouponRemoved?: () => void
 }
 
-export default function CheckoutCart({ cartItems }: CheckoutCartProps) {
+export default function CheckoutCart({
+  cartItems,
+  onCouponApplied,
+  onCouponRemoved,
+}: CheckoutCartProps) {
   const cartItemCount = useAppSelector(selectCartTotalItems)
   const currentUser = useAppSelector(selectCurrentUser)
   const dispatch = useAppDispatch()
@@ -95,6 +103,13 @@ export default function CheckoutCart({ cartItems }: CheckoutCartProps) {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="mt-6">
+        <CouponCodeInput
+          onCouponApplied={onCouponApplied}
+          onCouponRemoved={onCouponRemoved}
+        />
       </div>
     </section>
   )

@@ -27,6 +27,7 @@ export type TCategory = {
   name: string
   slug: string
   image: string
+  icon?: string
   displayOrder?: number
   status: TCategoryStatus
   createdAt: Date

@@ -20,7 +20,7 @@ function getApiPrefix() {
   try {
     const path = new URL(
       configuredBaseUrl,
-      "http://localhost"
+      "http://localhost/"
     ).pathname.replace(/\/+$/, "")
     return path || "/api/v1"
   } catch {
@@ -86,6 +86,15 @@ const baseQuery: BaseQueryFn<
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: ["User", "Cart", "Category"],
+  tagTypes: [
+    "User",
+    "Cart",
+    "Category",
+    "Product",
+    "Brand",
+    "Address",
+    "CategoryProduct",
+    "Coupon",
+  ],
   endpoints: () => ({}),
 })

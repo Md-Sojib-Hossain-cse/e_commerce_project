@@ -498,8 +498,8 @@ export default function ClientHome() {
       {/* FEATURED / MORE */}
       <section className="mt-4">
         <FeatureMoreBar
-          left={{ label: "FEATURED", href: "/featured" }}
-          right={{ label: "More...", href: "/more" }}
+          left={{ label: "FEATURED", href: "/shop?isFeatured=true" }}
+          right={{ label: "More...", href: "/shop?isFeatured=true" }}
         />
         <Suspense fallback={<CategoryRailFallback />}>
           <CategoryRail />

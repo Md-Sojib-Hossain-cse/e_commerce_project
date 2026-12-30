@@ -9,10 +9,19 @@ import {
 } from "@/redux/features/cart/cartSlice"
 import Image from "next/image"
 
-const ReviewCheckoutInformation = (props: {
+interface ReviewCheckoutInformationProps {
   setStep: Dispatch<SetStateAction<number>>
-}) => {
-  const { setStep } = props
+  coupon?: {
+    code: string
+    discountAmount: number
+    discountedTotal: number
+  } | null
+}
+
+const ReviewCheckoutInformation = ({
+  setStep,
+  coupon,
+}: ReviewCheckoutInformationProps) => {
   const cartItems = useAppSelector(selectCartItems)
   const totalItems = useAppSelector(selectCartTotalItems)
 

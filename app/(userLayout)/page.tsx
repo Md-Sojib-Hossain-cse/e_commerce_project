@@ -1,4 +1,10 @@
+import { Metadata } from "next"
 import ClientHome from "../../components/custom/home/clientHome/ClientHome"
+
+export const metadata: Metadata = {
+  title: "Home | CCL E-commerce",
+  description: "Welcome to CCL E-commerce",
+}
 
 const page = () => {
   return (

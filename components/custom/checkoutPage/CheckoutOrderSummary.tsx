@@ -1,9 +1,18 @@
 import { selectCartTotalAmount } from "@/redux/features/cart/cartSlice"
 import { useAppSelector } from "@/redux/hooks"
-import { Shield } from "lucide-react"
+import { Shield, Tag } from "lucide-react"
 
-export default function CheckoutOrderSummary() {
-  const totalAmount = useAppSelector(selectCartTotalAmount)
+interface CheckoutOrderSummaryProps {
+  coupon?: {
+    code: string
+    discountAmount: number
+    discountedTotal: number
+  } | null
+}
+
+export default function CheckoutOrderSummary({ coupon }: CheckoutOrderSummaryProps) {
+  const subtotal = useAppSelector(selectCartTotalAmount)
+  const totalAmount = coupon ? coupon.discountedTotal : subtotal
 
   return (
     <aside className="rounded-2xl border bg-white p-5 shadow-sm md:p-8">
@@ -12,8 +21,18 @@ export default function CheckoutOrderSummary() {
       <div className="space-y-5 border-y py-6">
         <div className="flex justify-between border-b border-primary-background/5 pb-4 text-primary-background/80">
           <span className="text-sm">Subtotal</span>
-          <span className="text-sm">৳ {totalAmount}</span>
+          <span className="text-sm">৳ {subtotal}</span>
         </div>
+
+        {coupon && (
+          <div className="flex justify-between border-b border-primary-background/5 pb-4 text-success-foreground">
+            <span className="text-sm flex items-center gap-1">
+              <Tag className="size-3" />
+              Coupon ({coupon.code})
+            </span>
+            <span className="text-sm">- ৳ {coupon.discountAmount}</span>
+          </div>
+        )}
 
         <div className="flex justify-between text-primary-background/80">
           <span className="text-sm">Shipping</span>
@@ -26,7 +45,7 @@ export default function CheckoutOrderSummary() {
         </div>
       </div>
 
-      <div className="flex justify-between py-6 text-lg">
+      <div className="flex justify-between py-6 text-lg font-bold">
         <span>Total</span>
         <span>৳ {totalAmount}</span>
       </div>
@@ -37,12 +56,6 @@ export default function CheckoutOrderSummary() {
           Secure SSL encrypted checkout
         </span>
       </p>
-
-      {/* <div className="my-4 w-full border-b border-primary-background/5"></div> */}
-
-      {/* <button className="w-full rounded-xl bg-primary-background py-3 font-medium text-white transition hover:opacity-90">
-        Continue to Shipping
-      </button> */}
     </aside>
   )
 }
