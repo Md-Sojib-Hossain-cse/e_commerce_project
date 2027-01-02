@@ -54,7 +54,7 @@ export default function ProductCardActions({
                 stopCardNavigation(event)
                 onToggleWishlist(product)
               }}
-              className="grid h-9 w-9 place-items-center rounded-full bg-white/95 text-primary-background shadow-sm transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="grid h-9 w-9 place-items-center rounded-lg bg-white/95 text-slate-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Heart
                 className="h-4 w-4"

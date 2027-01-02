@@ -9,7 +9,7 @@ type Props = {
   className?: string
 }
 
-export default function FeatureMoreBar({
+export default function SectionHeader({
   left = { label: "Featured" },
   right = { label: "More..." },
   className = "",

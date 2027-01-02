@@ -8,6 +8,7 @@ import { useAppDispatch } from "@/redux/hooks"
 import { addToCart } from "@/redux/features/cart/cartSlice"
 import { toast } from "sonner"
 import { useGetSpecificCategoryAllProductsQuery } from "@/redux/features/categoryProduct/categoryProductApi"
+import CategoryProductCardsFallback from "@/components/fallback/home/FeaturedProductCardsFallback"
 
 function isValidImageUrl(src: string): boolean {
   try {
@@ -43,7 +44,7 @@ function getProductPrice(price?: string | null, salePrice?: string | null) {
   return finalPrice
 }
 
-export default function CategoryProductCards() {
+export default function FeaturedProductCards() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const dispatch = useAppDispatch()
@@ -68,7 +69,7 @@ export default function CategoryProductCards() {
   } = useGetSpecificCategoryAllProductsQuery({
     categorySlug,
     page: 1,
-    limit: 10,
+    limit: 3,
     sortBy: "id",
     sortOrder: "desc",
     isDeleted: false,
@@ -128,36 +129,34 @@ export default function CategoryProductCards() {
     router.push(`/product-details?id=${encodeURIComponent(productId)}`)
   }
 
+  if (isFetching || isLoading) return <CategoryProductCardsFallback />
+
   return (
     <section id="category-product-cards" className="w-full bg-white">
       <div className="mx-auto w-full max-w-7xl px-3 md:px-4 xl:px-6">
-        {isLoading || isFetching ? (
-          <div className="py-6 text-center text-sm text-gray-600">
-            Loading products...
-          </div>
-        ) : error ? (
+        {error ? (
           <div className="py-6 text-center text-sm text-red-500">
             Unable to load products. Please try again.
           </div>
         ) : showEmpty ? (
-          <div className="py-6 text-center text-sm text-gray-600">
+          <div className="flex min-h-62.5 items-center justify-center py-6 text-center text-sm text-gray-600">
             There is no product in this Category.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
-            {items.slice(0, 3).map((it) => {
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-3">
+            {items.slice(0, 3).map((it, i) => {
               const src = it.image || "/placeholder.png"
 
               return (
                 <div
-                  key={it.id}
+                  key={i}
                   onClick={() => goDetails(it.id)}
                   className="group text-left"
                   aria-label={`View ${it.title}`}
                 >
                   <div className="relative overflow-hidden rounded-lg border bg-white shadow-xs transition-shadow hover:-top-1 hover:scale-[1.01] hover:shadow-md">
                     <div className="flex flex-col items-center justify-center p-4">
-                      <div className="relative grid aspect-[4/3] w-full max-w-[320px] place-items-center overflow-hidden">
+                      <div className="relative grid aspect-4/3 w-full max-w-[320px] place-items-center overflow-hidden">
                         <Image
                           src={src}
                           alt={it.title}

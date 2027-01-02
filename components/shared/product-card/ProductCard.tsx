@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
 import Link from "next/link"
@@ -75,32 +76,38 @@ function productDetails(product: ProductCardProduct): ProductCardDetails {
       image: product.image,
       price: validNumber(product.price),
       salePrice: discount,
-      rating: null,
-      reviewCount: null,
-      stock: null,
-      inStock: null,
+      rating: validNumber((product as any).rating),
+      reviewCount: validNumber((product as any).reviewCount),
+      stock: validNumber((product as any).stock),
+      inStock: (product as any).inStock ?? null,
       isBestSeller: false,
       isFeatured: false,
     }
   }
 
-  const id = String(product._id ?? product.id ?? product.slug ?? "")
-  const stock = validNumber(product.stock)
+  const p = product as any
+  const id = String(p.id ?? p._id ?? p.slug ?? "")
+  const stock = validNumber(p.stock)
+  const rawPrice =
+    validNumber(p.price) ??
+    (typeof p.price === "string" ? parseFloat(p.price) : null)
+  const rawSalePrice =
+    validNumber(p.salePrice) ??
+    (typeof p.salePrice === "string" ? parseFloat(p.salePrice) : null)
 
   return {
     id,
-    slug: product.slug,
-    name: product.name || "Product",
-    image: product.image ?? undefined,
-    price: validNumber(product.price),
-    salePrice: validNumber(product.salePrice),
-    rating: validNumber(product.averageRating) ?? validNumber(product.rating),
-    reviewCount:
-      validNumber(product.reviewCount) ?? validNumber(product.totalReviews),
+    slug: p.slug,
+    name: p.name || "Product",
+    image: p.image ?? p.featuredImg ?? undefined,
+    price: Number.isFinite(rawPrice) ? rawPrice : null,
+    salePrice: Number.isFinite(rawSalePrice) ? rawSalePrice : null,
+    rating: validNumber(p.averageRating) ?? validNumber(p.rating),
+    reviewCount: validNumber(p.reviewCount) ?? validNumber(p.totalReviews),
     stock,
-    inStock: product.inStock ?? (stock === null ? null : stock > 0),
-    isBestSeller: product.isBestSeller === true,
-    isFeatured: product.isFeatured === true,
+    inStock: p.inStock ?? (stock === null ? null : stock > 0),
+    isBestSeller: p.isBestSeller === true,
+    isFeatured: p.isFeatured === true,
   }
 }
 
@@ -196,7 +203,7 @@ export default function ProductCard({
   const compact = variant === "related"
   const discount = getDiscountPercentage(details.price, details.salePrice)
   const rating = details.rating
-  const href = `/product-details?id=${encodeURIComponent(details.id || details.slug || details.name)}`
+  const href = `/product-details?slug=${encodeURIComponent(details.slug || details.name.split(" ").join("-").toLowerCase())}`
   const displayRating = showRating ?? defaultOption(variant, "showRating")
   const displayDiscount = showDiscount ?? defaultOption(variant, "showDiscount")
   const displayWishlist = showWishlist ?? defaultOption(variant, "showWishlist")
@@ -248,7 +255,7 @@ export default function ProductCard({
 
   return (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-lg border p-3 transition duration-300 hover:-translate-y-1 hover:shadow-lg ${cardTone} ${className}`}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-xl border bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${cardTone} ${className}`}
     >
       <div className="relative">
         <Link
@@ -257,7 +264,7 @@ export default function ProductCard({
           className="block rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <div
-            className={`relative w-full overflow-hidden rounded-md bg-white ${compact ? "aspect-[4/3]" : "aspect-square"}`}
+            className={`relative w-full overflow-hidden rounded-lg bg-gray-50 ${compact ? "aspect-[4/3]" : "aspect-square"}`}
           >
             <ProductCardImage
               key={details.image ?? "product-image-fallback"}
@@ -268,14 +275,14 @@ export default function ProductCard({
                   ? "(max-width: 640px) 70vw, 220px"
                   : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 260px"
               }
-              className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+              className="object-cover p-0 transition-transform duration-500 group-hover:scale-110"
             />
             {variant === "todays-deal" ? (
-              <span className="absolute top-2 left-2 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white uppercase shadow-sm">
+              <span className="absolute top-1 left-1 rounded-md bg-amber-500 px-3 py-1 text-[10px] font-bold tracking-wider text-white uppercase shadow-sm">
                 Today&apos;s deal
               </span>
             ) : discount && displayDiscount ? (
-              <span className="absolute top-2 left-2 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
+              <span className="absolute top-1 left-1 rounded-md bg-primary-background px-3 py-1 text-[10px] font-bold text-white shadow-sm">
                 {discount}% OFF
               </span>
             ) : null}
@@ -292,15 +299,12 @@ export default function ProductCard({
               </span>
             ) : null}
             <h3
-              className={`line-clamp-2 min-h-10 font-medium text-primary-background ${compact ? "text-xs sm:text-sm" : "text-sm sm:text-base"}`}
+              className={`mt-3 line-clamp-2 min-h-12 font-medium text-slate-800 ${compact ? "text-xs sm:text-sm" : "text-sm sm:text-base"}`}
             >
               {details.name}
             </h3>
 
-            {displayRating &&
-            rating !== null &&
-            rating > 0 &&
-            rating <= 5 ? (
+            {displayRating && rating !== null && rating > 0 && rating <= 5 ? (
               <div
                 className="mt-1 flex min-h-5 items-center gap-1 text-xs"
                 aria-label={`Rated ${rating.toFixed(1)} out of 5${details.reviewCount !== null ? ` from ${details.reviewCount} reviews` : ""}`}
@@ -309,16 +313,18 @@ export default function ProductCard({
                   aria-hidden="true"
                   className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
                 />
-                <span className="font-medium">{rating.toFixed(1)}</span>
+                <span className="font-semibold text-slate-900">
+                  {rating.toFixed(1)}
+                </span>
                 {details.reviewCount !== null && details.reviewCount > 0 ? (
-                  <span className="text-primary-background/55">
+                  <span className="text-slate-400">
                     ({details.reviewCount})
                   </span>
                 ) : null}
               </div>
             ) : null}
 
-            <div className="mt-2">
+            <div className="mt-3">
               <ProductCardPrice
                 price={details.price}
                 salePrice={details.salePrice}

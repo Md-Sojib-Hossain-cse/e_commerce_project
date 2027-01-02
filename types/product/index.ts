@@ -1,3 +1,12 @@
+export type IProduct = any
+export type ProductData = any
+export type UIProduct = any
+export type RemoteCategory = any
+export type RemoteProduct = any
+export type IPrivacyPolicy = any
+export type IReturnPolicy = any
+export type IFAQ = any
+
 import { ProductStatus } from "./../../../e_commerce_backend/generated/prisma/enums"
 import { TProductStatus } from "../enums"
 
@@ -85,7 +94,6 @@ export type TProductDetail = TProduct & {
   gallery: TProductGalleryItem[]
 }
 
-
 export type TProductMeta = {
   page: number
   limit: number
@@ -120,6 +128,7 @@ export type TProductQuery = {
   isFeatured?: boolean
   isNewArrival?: boolean
   isBestSeller?: boolean
+  isDiscounted?: boolean
   brandId?: string
   categoryId?: string
   sizeChartId?: string

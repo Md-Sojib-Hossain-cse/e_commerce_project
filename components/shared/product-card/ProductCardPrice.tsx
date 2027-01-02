@@ -12,8 +12,10 @@ export function getDiscountPercentage(
   if (
     price === null ||
     salePrice === null ||
+    !Number.isFinite(price) ||
+    !Number.isFinite(salePrice) ||
     price <= 0 ||
-    salePrice <= 0 ||
+    salePrice < 0 ||
     salePrice >= price
   ) {
     return null

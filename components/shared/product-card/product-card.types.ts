@@ -1,9 +1,16 @@
-import type { IProduct, ProductData, UIProduct } from "@/types/product"
+import type { IProduct, ProductData, UIProduct } from "@/types/demo"
+import type { TProduct } from "@/types/product"
 
 export type ProductCardVariant =
-  "discount" | "todays-deal" | "top-reviewed" | "shop" | "related"
+  | "discount"
+  | "new-arrival"
+  | "best-seller"
+  | "shop"
+  | "related"
+  | "todays-deal"
+  | "top-reviewed"
 
-export type ProductCardProduct = IProduct | ProductData | UIProduct
+export type ProductCardProduct = IProduct | ProductData | TProduct | UIProduct
 
 export interface ProductCardProps {
   product: ProductCardProduct
@@ -20,3 +27,4 @@ export interface ProductCardProps {
   onToggleWishlist?: (product: ProductCardProduct) => void
   onQuickView?: (product: ProductCardProduct) => void
 }
+
